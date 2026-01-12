@@ -1,10 +1,10 @@
 const Campaign = require('../models/Campaign');
 
 const createCampaign = async (req, res) => {
-    const { title, description, targetAmount, deadline, imageUrl, category } = req.body;
+    const { title, description, targetAmount, deadline, imageUrl, category, location } = req.body;
 
     const campaign = await Campaign.create({
-        title, description, targetAmount, deadline, imageUrl, category,
+        title, description, targetAmount, deadline, imageUrl, category, location,
         creator: req.user._id
     });
 

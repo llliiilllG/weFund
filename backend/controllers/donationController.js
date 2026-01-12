@@ -15,19 +15,26 @@ const donateToCampaign = async (req, res) => {
     if (!campaign) return res.status(404).json({ message: 'Campaign not found' });
 
     const numericAmount = Number(amount);
-    campaign.raisedAmount = Number(campaign.raisedAmount || 0) + numericAmount;
-    await campaign.save();
+    const paymentStatus = paymentMethod === 'card' ? 'confirmed' : 'pending';
+
+    if (paymentStatus === 'confirmed') {
+        campaign.raisedAmount = Number(campaign.raisedAmount || 0) + numericAmount;
+        await campaign.save();
+    }
 
     const donation = await Donation.create({
         user: req.user._id,
         campaign: campaign._id,
         amount: numericAmount,
         message,
-        paymentMethod
+        paymentMethod,
+        paymentStatus
     });
 
     const donor = await User.findById(req.user._id);
-    await sendThankYouEmail(donor.email, campaign.creator.name, campaign.title);
+    if (paymentStatus === 'confirmed') {
+        await sendThankYouEmail(donor.email, campaign.creator.name, campaign.title);
+    }
     
     res.status(201).json(donation);
 };
@@ -36,7 +43,10 @@ const getDonationStats = async (req, res) => {
     try {
         const campaignId = req.params.campaignId;
 
-        const donations = await Donation.find({ campaign: campaignId });
+        const donations = await Donation.find({
+            campaign: campaignId,
+            $or: [{ paymentStatus: { $exists: false } }, { paymentStatus: 'confirmed' }]
+        });
 
         const totalAmount = donations.reduce((sum, d) => sum + d.amount, 0);
         const totalDonors = donations.length;

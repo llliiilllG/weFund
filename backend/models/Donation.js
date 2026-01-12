@@ -6,6 +6,7 @@ const donationSchema = new mongoose.Schema({
     amount: { type: Number, required: true },
     message: { type: String },
     paymentMethod: { type: String, enum: ['card', 'esewa', 'khalti'], default: 'card' },
+    paymentStatus: { type: String, enum: ['pending', 'confirmed', 'rejected'], default: 'confirmed' },
     donatedAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 

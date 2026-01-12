@@ -27,35 +27,75 @@ body {
 }
 
 .btn {
-  padding: 0.85rem 1.75rem;
-  border: none;
-  border-radius: 999px;
-  font-weight: 600;
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font-weight: 650;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.25s ease, border 0.25s ease;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  background: #f7f0e6;
+  color: #2f2318;
+  box-shadow: 0 12px 24px rgba(63, 45, 31, 0.08);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.2), 0 16px 32px rgba(63, 45, 31, 0.08);
 }
 
 .btn-primary {
-  background: linear-gradient(115deg, #8b5e34, #c08a52);
-  color: #fff8ee;
-  box-shadow: 0 15px 30px rgba(139, 94, 52, 0.25);
+  background: linear-gradient(135deg, #0f766e, #0ea5e9);
+  color: #f9fffd;
+  border-color: rgba(14, 165, 233, 0.55);
+  box-shadow: 0 18px 38px rgba(14, 165, 233, 0.25);
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 35px rgba(139, 94, 52, 0.3);
+  box-shadow: 0 22px 44px rgba(14, 165, 233, 0.32);
 }
 
 .btn-secondary {
-  background: #fff5e6;
-  color: #8b5e34;
-  border: 2px solid rgba(139, 94, 52, 0.3);
+  background: #ffffff;
+  color: #0f766e;
+  border: 2px solid rgba(15, 118, 110, 0.2);
+  box-shadow: 0 12px 24px rgba(15, 118, 110, 0.12);
 }
 
 .btn-secondary:hover {
-  background: #f8dfc1;
+  background: #ecfdf3;
+  border-color: rgba(15, 118, 110, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
+  transform: skewX(-20deg) translateX(-120%);
+  transition: transform 0.35s ease;
+}
+
+.btn:hover::after {
+  transform: skewX(-20deg) translateX(220%);
 }
 
 .btn:disabled {
@@ -281,6 +321,198 @@ textarea:focus {
   animation: growWidth 1.2s ease-out forwards;
 }
 
+.site-footer {
+  border-top: 1px solid rgba(139, 94, 52, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  margin-top: 2rem;
+  padding: 2rem 0 2.5rem;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.footer-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #3f2d1f;
+}
+
+.footer-tagline {
+  margin-top: 0.6rem;
+  color: rgba(63, 45, 31, 0.7);
+  max-width: 320px;
+}
+
+.footer-copy {
+  display: block;
+  margin-top: 1rem;
+  color: rgba(63, 45, 31, 0.5);
+  font-size: 0.85rem;
+}
+
+.footer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-heading {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: rgba(63, 45, 31, 0.5);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: #4b3827;
+  font-weight: 500;
+}
+
+.footer-links a:hover {
+  color: #0f766e;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.social-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: rgba(63, 45, 31, 0.6);
+  font-size: 0.9rem;
+}
+
+.faq-chat {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(139, 94, 52, 0.12);
+  box-shadow: 0 16px 32px rgba(63, 45, 31, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.faq-chat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: 0 22px 40px rgba(14, 165, 233, 0.18);
+}
+
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.suggestion-chip {
+  border-radius: 999px;
+  border: 1px solid rgba(192, 138, 82, 0.25);
+  background: #fff7ea;
+  color: #5a3d24;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, border 0.2s ease, background 0.2s ease;
+}
+
+.suggestion-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(14, 165, 233, 0.4);
+  background: #f2fbff;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.chat-bubble {
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  max-width: 80%;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.chat-bubble.bot {
+  background: #fff7ea;
+  border: 1px solid rgba(192, 138, 82, 0.2);
+  align-self: flex-start;
+}
+
+.chat-bubble.user {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(15, 118, 110, 0.2));
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  align-self: flex-end;
+}
+
+.chat-input {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.chat-input input {
+  margin-bottom: 0;
+}
+
+.chat-submit {
+  white-space: nowrap;
+}
+
+.thankyou-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 10, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  padding: 1.5rem;
+}
+
+.thankyou-modal {
+  background: #fffdf7;
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 24px 50px rgba(63, 45, 31, 0.2);
+  border: 1px solid rgba(139, 94, 52, 0.15);
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+
 @keyframes float {
   0% {
     transform: translateY(0px);
@@ -311,6 +543,16 @@ textarea:focus {
 @keyframes growWidth {
   from {
     width: 0%;
+  }
+}
+
+@media (max-width: 820px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-input {
+    flex-direction: column;
   }
 }
 

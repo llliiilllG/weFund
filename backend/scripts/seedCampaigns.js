@@ -32,28 +32,90 @@ const seedCampaigns = [
     description: 'Replace tin roofing and classroom desks damaged by monsoon leaks.',
     targetAmount: 22000,
     imageUrl: 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef',
-    category: 'Education' // will fall back to Other if not in enum
+    category: 'Education', // will fall back to Other if not in enum
+    location: 'Dolakha, Nepal',
+    deadlineDays: 50
   },
   {
     title: 'Maternal Health Camp in Dang',
     description: 'Fund a 3-day maternal health and nutrition camp for 300 women.',
     targetAmount: 18000,
     imageUrl: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528',
-    category: 'Medical'
+    category: 'Medical',
+    location: 'Dang, Nepal',
+    deadlineDays: 35
   },
   {
     title: 'Trail Restoration in Gorkha',
     description: 'Repair trekking trails and footbridges supporting local guides.',
     targetAmount: 12000,
     imageUrl: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e',
-    category: 'Environment'
+    category: 'Environment',
+    location: 'Gorkha, Nepal',
+    deadlineDays: 30
   },
   {
     title: 'Community Kitchen in Lalitpur',
     description: 'Expand hot meal service for 200 seniors and daily wage workers.',
     targetAmount: 14000,
     imageUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836',
-    category: 'Food'
+    category: 'Food',
+    location: 'Lalitpur, Nepal',
+    deadlineDays: 40
+  },
+  {
+    title: 'Solar Microgrids for Dhading',
+    description: 'Install community-owned solar microgrids to power health posts and schools.',
+    targetAmount: 26000,
+    imageUrl: 'https://images.unsplash.com/photo-1472147370925-163e37c27d10',
+    category: 'Environment',
+    location: 'Dhading, Nepal',
+    deadlineDays: 55
+  },
+  {
+    title: 'Accessible Transport Vouchers',
+    description: 'Provide wheelchair-accessible transport vouchers for patients traveling to Kathmandu hospitals.',
+    targetAmount: 9000,
+    imageUrl: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d',
+    category: 'Medical',
+    location: 'Kathmandu, Nepal',
+    deadlineDays: 28
+  },
+  {
+    title: 'Girls STEM Lab in Pokhara',
+    description: 'Equip a girls-only maker lab with laptops, 3D printers, and robotics kits.',
+    targetAmount: 20000,
+    imageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1',
+    category: 'Education',
+    location: 'Pokhara, Nepal',
+    deadlineDays: 48
+  },
+  {
+    title: 'Flood-Resilient Seed Bank',
+    description: 'Protect indigenous seeds and distribute climate-resilient varieties to Terai farmers.',
+    targetAmount: 17000,
+    imageUrl: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314',
+    category: 'Agriculture', // falls back to Other
+    location: 'Terai, Nepal',
+    deadlineDays: 42
+  },
+  {
+    title: 'Community Radio Emergency Alerts',
+    description: 'Upgrade rural FM stations with solar backups and SMS alert integration.',
+    targetAmount: 11000,
+    imageUrl: 'https://images.unsplash.com/photo-1470229538611-16ba8c7ffbd7',
+    category: 'Community', // falls back to Other
+    location: 'Province 2, Nepal',
+    deadlineDays: 32
+  },
+  {
+    title: 'Maternal Telehealth for Karnali',
+    description: 'Launch a nurse-led telehealth line with mobile data stipends for expectant mothers.',
+    targetAmount: 19000,
+    imageUrl: 'https://images.unsplash.com/photo-1519494080410-f9aa76cb4283',
+    category: 'Medical',
+    location: 'Karnali Province, Nepal',
+    deadlineDays: 60
   }
 ];
 

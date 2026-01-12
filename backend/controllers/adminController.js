@@ -39,10 +39,55 @@ const adminDeleteComment = async (req, res) => {
     res.json({ message: 'Comment deleted by admin' });
 };
 
+const getPendingDonations = async (req, res) => {
+    try {
+        const donations = await Donation.find({ paymentStatus: 'pending' })
+            .populate('user', 'name email')
+            .populate('campaign', 'title')
+            .sort({ createdAt: -1 });
+        res.json(donations);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch pending donations' });
+    }
+};
+
+const updateDonationStatus = async (req, res) => {
+    const { status } = req.body;
+    const donation = await Donation.findById(req.params.donationId).populate('campaign');
+
+    if (!donation) {
+        return res.status(404).json({ message: 'Donation not found' });
+    }
+
+    if (!['confirmed', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status update' });
+    }
+
+    if (donation.paymentStatus !== 'pending') {
+        return res.status(400).json({ message: 'Only pending donations can be updated' });
+    }
+
+    donation.paymentStatus = status;
+    await donation.save();
+
+    if (status === 'confirmed') {
+        const campaign = donation.campaign;
+        if (campaign) {
+            campaign.raisedAmount = Number(campaign.raisedAmount || 0) + Number(donation.amount || 0);
+            await campaign.save();
+        }
+    }
+
+    res.json({ message: `Donation ${status}`, donation });
+};
+
 module.exports = { 
     deleteUser, 
     getAllUsers, 
     getAllCampaigns, 
     adminDeleteCampaign, 
-    adminDeleteComment 
+    adminDeleteComment,
+    getPendingDonations,
+    updateDonationStatus
 };

@@ -74,6 +74,17 @@ const HomePage = () => (
         <Link to="/my-donations" className="btn btn-secondary">
           View my donations
         </Link>
+        <Link to="/start-campaign" className="btn btn-secondary">
+          Start your campaign
+        </Link>
+        <Link
+          to="/login"
+          state={{ email: 'admin@wefund.test', password: 'admin123!' }}
+          className="btn btn-secondary"
+          style={{ background: '#fff', border: '2px dashed rgba(192,138,82,0.4)' }}
+        >
+          Sign in as admin
+        </Link>
       </div>
     </section>
   </div>

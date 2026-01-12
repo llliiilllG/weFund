@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { fetchCampaign } from '../api/campaigns.js';
 import { fetchDonationStats, donateToCampaign } from '../api/donations.js';
@@ -10,6 +10,7 @@ const presetAmounts = [25, 50, 100, 250];
 const CampaignDetailPage = () => {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const preloaded = location.state?.campaign || fallbackCampaigns.find((c) => c._id === id);
   const [campaign, setCampaign] = useState(preloaded || null);
   const [stats, setStats] = useState(preloaded?.stats || null);
@@ -100,14 +101,44 @@ const CampaignDetailPage = () => {
     setStatus('processing');
     setError('');
     try {
-      await donateToCampaign(campaign._id || campaign.id, formattedAmount, {
+      const { data } = await donateToCampaign(campaign._id || campaign.id, formattedAmount, {
         message,
         paymentMethod: selectedMethod
       });
+      const nextTotal = Number(stats?.totalAmount ?? campaign?.raisedAmount ?? 0) + formattedAmount;
+      const nextDonors = Number(stats?.totalDonors ?? 0) + 1;
+      setStats((prev) => ({
+        totalAmount: nextTotal,
+        totalDonors: nextDonors,
+        averageDonation: nextDonors ? (nextTotal / nextDonors).toFixed(2) : 0
+      }));
+      setCampaign((prev) =>
+        prev
+          ? {
+              ...prev,
+              raisedAmount: Number(prev.raisedAmount || 0) + formattedAmount
+            }
+          : prev
+      );
       setStatus('success');
       setShowPayment(false);
       setMessage('');
       setCardForm({ name: '', number: '', expiry: '', cvc: '' });
+      navigate('/thank-you', {
+        state: {
+          donations: [data],
+          amount: formattedAmount,
+          paymentMethod: selectedMethod,
+          paymentStatus: selectedMethod === 'card' ? 'confirmed' : 'pending',
+          cart: [
+            {
+              campaignId: campaign._id || campaign.id,
+              title: campaign.title,
+              amount: formattedAmount
+            }
+          ]
+        }
+      });
     } catch (err) {
       setError(err.response?.data?.message || 'Donation failed. Please try again.');
       setStatus('error');
@@ -226,6 +257,12 @@ const CampaignDetailPage = () => {
                       ? 'Enter your card details to confirm your donation.'
                       : 'Scan the QR or continue to confirm your donation.'}
                   </p>
+                  {selectedMethod !== 'card' && (
+                    <p style={{ marginTop: 0, color: 'rgba(63,45,31,0.7)' }}>
+                      Mobile wallet confirmations can take a few minutes. We will mark the donation as confirmed once it
+                      settles.
+                    </p>
+                  )}
                   {selectedMethod === 'card' && (
                     <div className="card-form">
                       <label>Name on card</label>

@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -10,6 +11,11 @@ import CampaignDetailPage from './pages/CampaignDetailPage.jsx';
 import MyDonationsPage from './pages/MyDonationsPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import StartCampaignPage from './pages/StartCampaignPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import FaqPage from './pages/FaqPage.jsx';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
+import ThankYouPage from './pages/ThankYouPage.jsx';
 
 const App = () => (
   <Router>
@@ -21,7 +27,18 @@ const App = () => (
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/browse" element={<BrowsePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/help" element={<FaqPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
+          <Route
+            path="/thank-you"
+            element={
+              <ProtectedRoute>
+                <ThankYouPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/dashboard"
             element={
@@ -39,6 +56,14 @@ const App = () => (
             }
           />
           <Route
+            path="/start-campaign"
+            element={
+              <ProtectedRoute>
+                <StartCampaignPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin"
             element={
               <ProtectedRoute role="admin">
@@ -48,6 +73,7 @@ const App = () => (
           />
         </Routes>
       </main>
+      <Footer />
     </AuthProvider>
   </Router>
 );

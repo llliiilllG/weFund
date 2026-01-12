@@ -20,6 +20,7 @@ const Navbar = () => {
         <Link to="/">Home</Link>
         {user && <Link to="/dashboard">Dashboard</Link>}
         <Link to="/browse">Browse</Link>
+        <Link to="/start-campaign">Start campaign</Link>
         {user && <Link to="/my-donations">My Donations</Link>}
         {isAdmin && <Link to="/admin">Admin</Link>}
         {!user && <Link to="/login">Login</Link>}

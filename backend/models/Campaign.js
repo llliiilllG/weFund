@@ -8,6 +8,7 @@ const campaignSchema = new mongoose.Schema({
     deadline: { type: Date, required: true },
     imageUrl: { type: String, required: true },
     category: { type: String, enum: ['Startup', 'Social', 'Medical', 'Food', 'Environment', 'Other']},
+    location: { type: String, default: 'Nepal' },
     creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 }, { timestamps: true });
 
