@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { donateToCampaign } from '../api/donations.js';
+import StripeCardForm from '../components/StripeCardForm.jsx';
+
+const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
 const CheckoutPage = () => {
   const { items, subtotal, platformFee, total, clearCart } = useCart();
@@ -13,38 +19,13 @@ const CheckoutPage = () => {
   const [error, setError] = useState('');
   const [selectedMethod, setSelectedMethod] = useState('card');
   const [qrData, setQrData] = useState('');
-  const [cardForm, setCardForm] = useState({
-    name: '',
-    number: '',
-    expiry: '',
-    cvc: ''
-  });
 
   if (items.length === 0) {
     return <p className="card">Your cart is empty.</p>;
   }
 
-  const handleCheckout = async () => {
-    if (selectedMethod === 'card') {
-      const trimmedNumber = cardForm.number.replace(/\s+/g, '');
-      if (!cardForm.name || !trimmedNumber || !cardForm.expiry || !cardForm.cvc) {
-        setError('Please complete all card details.');
-        return;
-      }
-      if (trimmedNumber.length < 13 || trimmedNumber.length > 19) {
-        setError('Please enter a valid card number.');
-        return;
-      }
-      if (!/^(0[1-9]|1[0-2])\/?\d{2}$/.test(cardForm.expiry.trim())) {
-        setError('Expiry should be MM/YY.');
-        return;
-      }
-      if (cardForm.cvc.trim().length < 3 || cardForm.cvc.trim().length > 4) {
-        setError('CVC should be 3 or 4 digits.');
-        return;
-      }
-    }
-
+  const handleWalletCheckout = async () => {
+    if (selectedMethod === 'card') return;
     setStatus('processing');
     setError('');
     try {
@@ -69,6 +50,35 @@ const CheckoutPage = () => {
           paymentStatus: selectedMethod === 'card' ? 'confirmed' : 'pending'
         }
       });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to complete checkout');
+      setStatus('error');
+    }
+  };
+
+  const handleCardSuccess = async () => {
+    setStatus('processing');
+    setError('');
+    try {
+      const cartSnapshot = [...items];
+      const donations = [];
+      for (const item of cartSnapshot) {
+        const { data } = await donateToCampaign(item.campaignId, Number(item.amount || 0), {
+          paymentMethod: 'card'
+        });
+        donations.push(data);
+      }
+      clearCart();
+      navigate('/thank-you', {
+        state: {
+          donations,
+          amount: total,
+          cart: cartSnapshot,
+          paymentMethod: 'card',
+          paymentStatus: 'confirmed'
+        }
+      });
+      setStatus('success');
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to complete checkout');
       setStatus('error');
@@ -136,48 +146,11 @@ const CheckoutPage = () => {
             <p style={{ margin: '0 0 0.5rem' }}>
               Pay <strong>${total.toFixed(2)}</strong> via {selectedMethod.toUpperCase()}.
             </p>
-            <p style={{ marginTop: 0, color: 'rgba(63,45,31,0.8)' }}>
+            <p style={{ marginTop: 0, color: 'rgba(42, 36, 30, 0.8)' }}>
               {selectedMethod === 'card'
                 ? 'Enter your card details to confirm your donation.'
                 : 'Scan the QR or continue to confirm your donation.'}
             </p>
-            {selectedMethod === 'card' && (
-              <div className="card-form">
-                <label>Name on card</label>
-                <input
-                  placeholder="Aarav Sharma"
-                  value={cardForm.name}
-                  onChange={(e) => setCardForm({ ...cardForm, name: e.target.value })}
-                />
-                <label>Card number</label>
-                <input
-                  placeholder="4242 4242 4242 4242"
-                  value={cardForm.number}
-                  onChange={(e) => setCardForm({ ...cardForm, number: e.target.value })}
-                  inputMode="numeric"
-                />
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <div style={{ flex: 1 }}>
-                    <label>Expiry (MM/YY)</label>
-                    <input
-                      placeholder="09/26"
-                      value={cardForm.expiry}
-                      onChange={(e) => setCardForm({ ...cardForm, expiry: e.target.value })}
-                      inputMode="numeric"
-                    />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <label>CVC</label>
-                    <input
-                      placeholder="123"
-                      value={cardForm.cvc}
-                      onChange={(e) => setCardForm({ ...cardForm, cvc: e.target.value })}
-                      inputMode="numeric"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
           {selectedMethod !== 'card' && (
             <div className="qr-box">
@@ -188,9 +161,34 @@ const CheckoutPage = () => {
         </div>
       </div>
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
-      <button className="btn btn-primary" onClick={handleCheckout} disabled={status === 'processing'}>
-        {status === 'processing' ? 'Processing payment...' : 'Confirm payment'}
-      </button>
+      {selectedMethod === 'card' ? (
+        stripePromise ? (
+          <Elements stripe={stripePromise}>
+            <StripeCardForm
+              amount={total}
+              onSuccess={handleCardSuccess}
+              onError={(message) => {
+                setError(message);
+                setStatus('error');
+              }}
+              onProcessing={(isProcessing) =>
+                setStatus((prev) =>
+                  isProcessing ? 'processing' : prev === 'processing' ? 'idle' : prev
+                )
+              }
+              disabled={status === 'processing'}
+            />
+          </Elements>
+        ) : (
+          <p style={{ color: 'crimson' }}>
+            Stripe is not configured. Please set `VITE_STRIPE_PUBLISHABLE_KEY`.
+          </p>
+        )
+      ) : (
+        <button className="btn btn-primary" onClick={handleWalletCheckout} disabled={status === 'processing'}>
+          {status === 'processing' ? 'Processing payment...' : 'Confirm payment'}
+        </button>
+      )}
     </section>
   );
 };

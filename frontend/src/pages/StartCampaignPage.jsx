@@ -46,7 +46,7 @@ const StartCampaignPage = () => {
         success: 'Your campaign is submitted. Our team will review and publish it shortly.'
       });
       setForm(initialForm);
-      setTimeout(() => navigate('/browse'), 1400);
+      setTimeout(() => navigate('/#browse'), 1400);
     } catch (error) {
       const message = error.response?.data?.message || 'Could not submit your campaign. Please try again.';
       setStatus({ loading: false, error: message, success: '' });
@@ -84,7 +84,7 @@ const StartCampaignPage = () => {
       <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
         <p className="eyebrow">Start your donation campaign</p>
         <h2 style={{ marginTop: '0.35rem' }}>Launch a fundraiser in minutes</h2>
-        <p style={{ color: 'rgba(63,45,31,0.75)', maxWidth: '720px' }}>
+        <p style={{ color: 'rgba(42, 36, 30, 0.75)', maxWidth: '720px' }}>
           Share the story behind your campaign, set a goal, and publish a donation page that&apos;s easy to share.
           Once approved, donors can start contributing right away.
         </p>
@@ -104,10 +104,10 @@ const StartCampaignPage = () => {
             <div
               key={item.title}
               className="card"
-              style={{ boxShadow: 'none', border: '1px solid rgba(192,138,82,0.15)', marginBottom: 0 }}
+              style={{ boxShadow: 'none', border: '1px solid rgba(211, 106, 44, 0.2)', marginBottom: 0 }}
             >
               <h4 style={{ margin: '0 0 0.35rem 0' }}>{item.title}</h4>
-              <p style={{ margin: 0, color: 'rgba(63,45,31,0.7)' }}>{item.detail}</p>
+              <p style={{ margin: 0, color: 'rgba(42, 36, 30, 0.7)' }}>{item.detail}</p>
             </div>
           ))}
         </div>
@@ -181,7 +181,7 @@ const StartCampaignPage = () => {
             <button className="btn btn-primary" type="submit" disabled={status.loading}>
               {status.loading ? 'Submitting...' : 'Submit campaign'}
             </button>
-            <button className="btn btn-secondary" type="button" onClick={() => navigate('/browse')}>
+            <button className="btn btn-secondary" type="button" onClick={() => navigate('/#browse')}>
               View live campaigns
             </button>
           </div>

@@ -5,6 +5,8 @@ import logo from '../assets/wefund-logo.png';
 const MyDonationsPage = () => {
   const [donations, setDonations] = useState([]);
   const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const load = async () => {
@@ -13,8 +15,12 @@ const MyDonationsPage = () => {
         const list = data.donations || [];
         setDonations(list);
         setTotal(list.reduce((sum, donation) => sum + Number(donation.amount || 0), 0));
+        setError('');
       } catch (error) {
         console.error(error);
+        setError('Unable to load donations right now.');
+      } finally {
+        setLoading(false);
       }
     };
     load();
@@ -128,81 +134,84 @@ const MyDonationsPage = () => {
   ).slice(0, 3);
 
   return (
-    <section className="card" style={{ marginTop: '1.5rem' }}>
-      <h2>My donations</h2>
-      <p>Total donated: {formatMoney(total)}</p>
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <button className="btn btn-secondary" onClick={handleReceipt} disabled={donations.length === 0}>
-          Download receipt
-        </button>
-      </div>
-      <div
-        style={{
-          marginTop: '1.5rem',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '1rem'
-        }}
-      >
-        <div className="card" style={{ boxShadow: 'none', border: '1px solid rgba(63,45,31,0.12)' }}>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.6)' }}>Average donation</p>
-          <h3 style={{ margin: '0.5rem 0' }}>{formatMoney(avgDonation)}</h3>
-        </div>
-        <div className="card" style={{ boxShadow: 'none', border: '1px solid rgba(63,45,31,0.12)' }}>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.6)' }}>Latest donation</p>
-          <h3 style={{ margin: '0.5rem 0' }}>
-            {lastDonation ? formatMoney(lastDonation.amount) : '$0.00'}
-          </h3>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.6)' }}>
-            {lastDonation
-              ? new Date(lastDonation.createdAt || lastDonation.donatedAt || Date.now()).toLocaleDateString()
-              : 'No donations yet'}
-          </p>
-        </div>
-        <div className="card" style={{ boxShadow: 'none', border: '1px solid rgba(63,45,31,0.12)' }}>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.6)' }}>Top campaign</p>
-          <h3 style={{ margin: '0.5rem 0' }}>{topCampaignEntry ? topCampaignEntry[0] : '—'}</h3>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.6)' }}>
-            {topCampaignEntry ? formatMoney(topCampaignEntry[1]) : '$0.00'}
-          </p>
-        </div>
-      </div>
-      <div className="card" style={{ marginTop: '1.5rem', boxShadow: 'none', border: '1px solid rgba(63,45,31,0.12)' }}>
-        <h3 style={{ marginTop: 0 }}>Quick links</h3>
-        {recentCampaigns.length > 0 ? (
-          <p style={{ margin: 0 }}>
-            Recently supported: {recentCampaigns.join(' • ')}
-          </p>
-        ) : (
-          <p style={{ margin: 0 }}>Donate to a campaign to see quick links here.</p>
-        )}
-        <p style={{ marginTop: '0.75rem', color: 'rgba(63,45,31,0.6)' }}>
-          Keep this page for your records. Receipts are updated whenever you donate.
-        </p>
-      </div>
-      {donations.length > 0 ? (
-        <table className="table" style={{ marginTop: '1rem' }}>
-          <thead>
-            <tr>
-              <th>Campaign</th>
-              <th>Amount</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {donations.map((donation) => (
-              <tr key={donation._id}>
-                <td>{donation.campaign?.title || 'Campaign'}</td>
-                <td>${Number(donation.amount).toFixed(2)}</td>
-                <td>{new Date(donation.createdAt || donation.donatedAt || Date.now()).toLocaleDateString()}</td>
-              </tr>
+    <div className="page-shell">
+      <section className="page-section page-section--list page-section--scrollable">
+        <div className="page-content page-scroll">
+          <div>
+            <p className="section-eyebrow">My donations</p>
+            <h1>Your giving history at a glance.</h1>
+            <p className="scroll-lede">Keep this page for your records. Receipts update whenever you donate.</p>
+            {error && <p style={{ color: 'crimson' }}>{error}</p>}
+            <div className="scroll-actions">
+              <button className="btn btn-primary" onClick={handleReceipt} disabled={donations.length === 0}>
+                Download receipt
+              </button>
+              <span style={{ color: 'rgba(42, 36, 30, 0.6)' }}>{donations.length} receipt(s)</span>
+            </div>
+          </div>
+          <div className="stat-grid">
+            {[
+              { label: 'Total donated', value: formatMoney(total) },
+              { label: 'Total receipts', value: `${donations.length}` },
+              { label: 'Average donation', value: formatMoney(avgDonation) }
+            ].map((stat) => (
+              <div key={stat.label} className="stat-tile">
+                <span>{stat.label}</span>
+                <strong>{stat.value}</strong>
+              </div>
             ))}
-          </tbody>
-        </table>
-      ) : (
-        <p>No donations yet.</p>
-      )}
-    </section>
+          </div>
+          <div className="feature-stack">
+            <div className="feature-row">
+              <span>•</span>
+              <p>Latest donation: {lastDonation ? formatMoney(lastDonation.amount) : '$0.00'}</p>
+            </div>
+            <div className="feature-row">
+              <span>•</span>
+              <p>Top campaign: {topCampaignEntry ? topCampaignEntry[0] : '—'}</p>
+            </div>
+            <div className="feature-row">
+              <span>•</span>
+              <p>Recently supported: {recentCampaigns.length ? recentCampaigns.join(' • ') : '—'}</p>
+            </div>
+          </div>
+          {loading && (
+            <div className="ghost-tile">
+              <h3>Loading donations</h3>
+              <p>Fetching your giving history.</p>
+            </div>
+          )}
+          {!loading && donations.length === 0 && (
+            <div className="ghost-tile">
+              <h3>No donations yet</h3>
+              <p>Support a campaign to see your receipts here.</p>
+            </div>
+          )}
+          {donations.length > 0 && (
+            <div className="donation-table-wrap">
+              <table className="table donation-table">
+                <thead>
+                  <tr>
+                    <th>Campaign</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {donations.map((donation) => (
+                    <tr key={donation._id}>
+                      <td>{donation.campaign?.title || 'Campaign'}</td>
+                      <td>${Number(donation.amount).toFixed(2)}</td>
+                      <td>{new Date(donation.createdAt || donation.donatedAt || Date.now()).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 };
 

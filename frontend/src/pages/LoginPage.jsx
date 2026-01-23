@@ -26,7 +26,7 @@ const LoginPage = () => {
       if (loggedInUser?.role === 'admin') {
         navigate('/admin');
       } else {
-        navigate('/dashboard');
+        navigate('/#browse');
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to login');
@@ -39,7 +39,7 @@ const LoginPage = () => {
     <div className="auth-shell">
       <section className="auth-card">
         <h2 style={{ marginTop: 0 }}>Welcome to weFund</h2>
-        <p style={{ color: 'rgba(63,45,31,0.7)', marginBottom: '2rem' }}>Sign in to continue supporting campaigns.</p>
+        <p style={{ color: 'rgba(42, 36, 30, 0.7)', marginBottom: '2rem' }}>Sign in to continue supporting campaigns.</p>
         {location.state?.fromRegistration && (
           <p style={{ color: '#2563eb', marginTop: '-1rem' }}>
             Account created — please log in to continue.

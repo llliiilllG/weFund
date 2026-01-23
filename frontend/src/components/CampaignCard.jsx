@@ -34,18 +34,18 @@ const CampaignCard = ({ campaign }) => {
       <div style={{ marginTop: '1rem' }}>
         <span className="badge">{campaign.category}</span>
         <h3>{campaign.title}</h3>
-        <p style={{ color: 'rgba(63,45,31,0.8)', fontStyle: 'italic', margin: '0.25rem 0' }}>
+        <p style={{ color: 'rgba(42, 36, 30, 0.8)', fontStyle: 'italic', margin: '0.25rem 0' }}>
           📍 {campaign.location || 'Nepal'}
         </p>
         <p>{snippet}</p>
         <div style={{ margin: '0.5rem 0' }}>
-          <div style={{ height: '8px', background: '#edf2f7', borderRadius: '999px' }}>
+          <div style={{ height: '8px', background: 'rgba(42, 36, 30, 0.12)', borderRadius: '999px' }}>
             <div
               style={{
                 width: `${progress}%`,
                 height: '8px',
                 borderRadius: '999px',
-                background: 'linear-gradient(120deg,#2563eb,#22d3ee)'
+                background: 'linear-gradient(120deg, rgba(211, 106, 44, 0.9), rgba(240, 178, 76, 0.9))'
               }}
             />
           </div>

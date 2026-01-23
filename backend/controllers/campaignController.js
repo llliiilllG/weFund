@@ -1,4 +1,5 @@
 const Campaign = require('../models/Campaign');
+const Notification = require('../models/Notification');
 
 const createCampaign = async (req, res) => {
     const { title, description, targetAmount, deadline, imageUrl, category, location } = req.body;
@@ -6,6 +7,13 @@ const createCampaign = async (req, res) => {
     const campaign = await Campaign.create({
         title, description, targetAmount, deadline, imageUrl, category, location,
         creator: req.user._id
+    });
+
+    await Notification.create({
+        user: req.user._id,
+        title: 'Campaign added',
+        message: `Your campaign "${campaign.title}" is now live.`,
+        type: 'campaign'
     });
 
     res.status(201).json(campaign);

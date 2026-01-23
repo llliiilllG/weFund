@@ -1,34 +1,35 @@
-// controllers/paymentController.js
-const Razorpay = require('razorpay');
+const Stripe = require('stripe');
 
-// Lazily create Razorpay client to avoid crashing when keys are missing in dev.
-const createOrder = async (req, res) => {
-    const { amount, currency = "INR" } = req.body;
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+const createPaymentIntent = async (req, res) => {
+    const { amount, currency = 'usd', campaignId } = req.body;
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
 
-    if (!keyId || !keySecret) {
-        return res.status(500).json({ message: 'Razorpay keys not configured' });
+    if (!stripeKey) {
+        return res.status(500).json({ message: 'Stripe secret key not configured' });
     }
 
-    const razorpay = new Razorpay({
-        key_id: keyId,
-        key_secret: keySecret
-    });
+    const numericAmount = Number(amount);
+    if (!numericAmount || numericAmount <= 0) {
+        return res.status(400).json({ message: 'A valid amount is required' });
+    }
 
-    const options = {
-        amount: amount * 100, // convert to paisa
-        currency,
-        receipt: `receipt_order_${Date.now()}`
-    };
+    const stripe = new Stripe(stripeKey, { apiVersion: '2024-06-20' });
 
     try {
-        const order = await razorpay.orders.create(options);
-        res.json(order);
+        const paymentIntent = await stripe.paymentIntents.create({
+            amount: Math.round(numericAmount * 100),
+            currency,
+            metadata: {
+                campaignId: campaignId || '',
+                userId: req.user?._id?.toString?.() || ''
+            }
+        });
+
+        res.json({ clientSecret: paymentIntent.client_secret });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ message: 'Failed to create Razorpay order' });
+        res.status(500).json({ message: 'Failed to create payment intent' });
     }
 };
 
-module.exports = { createOrder };
+module.exports = { createPaymentIntent };

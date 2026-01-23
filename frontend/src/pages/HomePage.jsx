@@ -2,16 +2,22 @@ import { Link } from 'react-router-dom';
 
 const HomePage = () => (
   <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-    <section className="card" style={{ background: 'linear-gradient(135deg,#fffdf8,#f6e6d2)', textAlign: 'left' }}>
+    <section
+      className="card"
+      style={{
+        background: 'linear-gradient(135deg, rgba(42, 36, 30, 0.03), rgba(240, 178, 76, 0.2))',
+        textAlign: 'left'
+      }}
+    >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '640px' }}>
-        <p style={{ letterSpacing: '0.08em', fontWeight: 600, color: '#c08a52' }}>COLLECTIVE GROWTH</p>
+        <p style={{ letterSpacing: '0.08em', fontWeight: 600, color: 'var(--color-accent)' }}>COLLECTIVE GROWTH</p>
         <h1 style={{ fontSize: '2.75rem', margin: 0 }}>Fuel meaningful change with curated giving</h1>
-        <p style={{ fontSize: '1.1rem', color: 'rgba(63,45,31,0.75)' }}>
+        <p style={{ fontSize: '1.1rem', color: 'rgba(42, 36, 30, 0.75)' }}>
           weFund blends the transparency of fundraising platforms with the ease of e-commerce. Discover verified campaigns,
           build a giving cart, and follow your collective impact.
         </p>
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <Link to="/browse" className="btn btn-primary">
+          <Link to="/#browse" className="btn btn-primary">
             Explore campaigns
           </Link>
           <Link to="/my-donations" className="btn btn-secondary">
@@ -28,9 +34,9 @@ const HomePage = () => (
         { label: 'Returning donors', value: '72%', note: 'sustain campaigns monthly' }
       ].map((stat) => (
         <div key={stat.label} style={{ padding: '1rem' }}>
-          <p style={{ color: '#c08a52', letterSpacing: '0.05em', fontWeight: 600 }}>{stat.label}</p>
+          <p style={{ color: 'var(--color-accent)', letterSpacing: '0.05em', fontWeight: 600 }}>{stat.label}</p>
           <h3 style={{ margin: '0.25rem 0', fontSize: '2rem' }}>{stat.value}</h3>
-          <p style={{ margin: 0, color: 'rgba(63,45,31,0.7)' }}>{stat.note}</p>
+          <p style={{ margin: 0, color: 'rgba(42, 36, 30, 0.7)' }}>{stat.note}</p>
         </div>
       ))}
     </section>
@@ -56,7 +62,7 @@ const HomePage = () => (
             detail: 'See exactly how weFund reinvests into campaigns through platform donations.'
           }
         ].map((feature) => (
-          <div key={feature.title} className="card" style={{ boxShadow: 'none', border: '1px solid rgba(192,138,82,0.15)' }}>
+          <div key={feature.title} className="card" style={{ boxShadow: 'none', border: '1px solid rgba(211, 106, 44, 0.2)' }}>
             <h3>{feature.title}</h3>
             <p>{feature.detail}</p>
           </div>
@@ -81,7 +87,7 @@ const HomePage = () => (
           to="/login"
           state={{ email: 'admin@wefund.test', password: 'admin123!' }}
           className="btn btn-secondary"
-          style={{ background: '#fff', border: '2px dashed rgba(192,138,82,0.4)' }}
+          style={{ background: 'rgba(42, 36, 30, 0.04)', border: '2px dashed rgba(211, 106, 44, 0.35)' }}
         >
           Sign in as admin
         </Link>

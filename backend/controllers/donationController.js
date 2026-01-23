@@ -2,6 +2,7 @@ const Donation = require('../models/Donation');
 const Campaign = require('../models/Campaign');
 const User = require('../models/User');
 const sendThankYouEmail = require('../utils/sendEmail');
+const Notification = require('../models/Notification');
 
 const donateToCampaign = async (req, res) => {
     const { amount, message, paymentMethod = 'card' } = req.body;
@@ -34,6 +35,35 @@ const donateToCampaign = async (req, res) => {
     const donor = await User.findById(req.user._id);
     if (paymentStatus === 'confirmed') {
         await sendThankYouEmail(donor.email, campaign.creator.name, campaign.title);
+    }
+
+    await Notification.create({
+        user: req.user._id,
+        title: paymentStatus === 'confirmed' ? 'Donation confirmed' : 'Donation pending verification',
+        message:
+            paymentStatus === 'confirmed'
+                ? `Your donation of $${numericAmount.toFixed(2)} to "${campaign.title}" is confirmed.`
+                : `Your ${paymentMethod.toUpperCase()} donation of $${numericAmount.toFixed(
+                      2
+                  )} to "${campaign.title}" is pending verification.`,
+        type: 'donation'
+    });
+
+    if (paymentStatus === 'pending') {
+        const admins = await User.find({ role: 'admin' }).select('_id');
+        if (admins.length > 0) {
+            const donorName = donor?.name || 'A donor';
+            await Notification.insertMany(
+                admins.map((admin) => ({
+                    user: admin._id,
+                    title: 'Donation awaiting verification',
+                    message: `${donorName} submitted a ${paymentMethod.toUpperCase()} donation of $${numericAmount.toFixed(
+                        2
+                    )} to "${campaign.title}".`,
+                    type: 'donation'
+                }))
+            );
+        }
     }
     
     res.status(201).json(donation);

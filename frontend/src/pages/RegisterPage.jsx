@@ -42,7 +42,7 @@ const RegisterPage = () => {
     <div className="auth-shell">
       <section className="auth-card">
         <h2 style={{ marginTop: 0 }}>Create your giving profile</h2>
-        <p style={{ color: 'rgba(63,45,31,0.7)', marginBottom: '2rem' }}>
+        <p style={{ color: 'rgba(42, 36, 30, 0.7)', marginBottom: '2rem' }}>
           Share a few details so we can personalize your weFund experience.
         </p>
         <form onSubmit={handleSubmit}>
@@ -64,7 +64,7 @@ const RegisterPage = () => {
           </button>
         </form>
         <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1.25rem' }}>
-          <div style={{ textAlign: 'center', color: 'rgba(63,45,31,0.6)', fontWeight: 600 }}>or continue with</div>
+          <div style={{ textAlign: 'center', color: 'rgba(42, 36, 30, 0.6)', fontWeight: 600 }}>or continue with</div>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <a
               className="btn btn-secondary"

@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { fetchCampaign } from '../api/campaigns.js';
 import { fetchDonationStats, donateToCampaign } from '../api/donations.js';
+import StripeCardForm from '../components/StripeCardForm.jsx';
 import fallbackCampaigns from '../data/fallbackCampaigns.js';
 
 const presetAmounts = [25, 50, 100, 250];
+const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
 const CampaignDetailPage = () => {
   const { id } = useParams();
@@ -23,12 +28,6 @@ const CampaignDetailPage = () => {
   const [selectedMethod, setSelectedMethod] = useState('card');
   const [qrData, setQrData] = useState('');
   const [selectedPreset, setSelectedPreset] = useState(50);
-  const [cardForm, setCardForm] = useState({
-    name: '',
-    number: '',
-    expiry: '',
-    cvc: ''
-  });
   const totalRaised = Number(stats?.totalAmount ?? campaign?.raisedAmount ?? campaign?.stats?.totalRaised ?? 0);
   const goal = Number(campaign?.targetAmount ?? campaign?.goalAmount ?? 0);
   const remaining = Math.max(0, goal - totalRaised);
@@ -77,27 +76,8 @@ const CampaignDetailPage = () => {
     setSelectedMethod('card');
   };
 
-  const confirmPayment = async () => {
-    if (selectedMethod === 'card') {
-      const trimmedNumber = cardForm.number.replace(/\s+/g, '');
-      if (!cardForm.name || !trimmedNumber || !cardForm.expiry || !cardForm.cvc) {
-        setError('Please complete all card details.');
-        return;
-      }
-      if (trimmedNumber.length < 13 || trimmedNumber.length > 19) {
-        setError('Please enter a valid card number.');
-        return;
-      }
-      if (!/^(0[1-9]|1[0-2])\/?\d{2}$/.test(cardForm.expiry.trim())) {
-        setError('Expiry should be MM/YY.');
-        return;
-      }
-      if (cardForm.cvc.trim().length < 3 || cardForm.cvc.trim().length > 4) {
-        setError('CVC should be 3 or 4 digits.');
-        return;
-      }
-    }
-
+  const handleWalletPayment = async () => {
+    if (selectedMethod === 'card') return;
     setStatus('processing');
     setError('');
     try {
@@ -123,13 +103,59 @@ const CampaignDetailPage = () => {
       setStatus('success');
       setShowPayment(false);
       setMessage('');
-      setCardForm({ name: '', number: '', expiry: '', cvc: '' });
       navigate('/thank-you', {
         state: {
           donations: [data],
           amount: formattedAmount,
           paymentMethod: selectedMethod,
           paymentStatus: selectedMethod === 'card' ? 'confirmed' : 'pending',
+          cart: [
+            {
+              campaignId: campaign._id || campaign.id,
+              title: campaign.title,
+              amount: formattedAmount
+            }
+          ]
+        }
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Donation failed. Please try again.');
+      setStatus('error');
+    }
+  };
+
+  const handleCardSuccess = async () => {
+    setStatus('processing');
+    setError('');
+    try {
+      const { data } = await donateToCampaign(campaign._id || campaign.id, formattedAmount, {
+        message,
+        paymentMethod: 'card'
+      });
+      const nextTotal = Number(stats?.totalAmount ?? campaign?.raisedAmount ?? 0) + formattedAmount;
+      const nextDonors = Number(stats?.totalDonors ?? 0) + 1;
+      setStats((prev) => ({
+        totalAmount: nextTotal,
+        totalDonors: nextDonors,
+        averageDonation: nextDonors ? (nextTotal / nextDonors).toFixed(2) : 0
+      }));
+      setCampaign((prev) =>
+        prev
+          ? {
+              ...prev,
+              raisedAmount: Number(prev.raisedAmount || 0) + formattedAmount
+            }
+          : prev
+      );
+      setStatus('success');
+      setShowPayment(false);
+      setMessage('');
+      navigate('/thank-you', {
+        state: {
+          donations: [data],
+          amount: formattedAmount,
+          paymentMethod: 'card',
+          paymentStatus: 'confirmed',
           cart: [
             {
               campaignId: campaign._id || campaign.id,
@@ -189,7 +215,15 @@ const CampaignDetailPage = () => {
             </div>
           )}
           {campaign.detailPoints && (
-            <div style={{ marginTop: '1.5rem', background: '#fff7ec', borderRadius: '16px', padding: '1.25rem' }}>
+            <div
+              style={{
+                marginTop: '1.5rem',
+                background: 'rgba(42, 36, 30, 0.04)',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                border: '1px solid rgba(42, 36, 30, 0.12)'
+              }}
+            >
               <h3 style={{ marginTop: 0 }}>How your donation helps</h3>
               <ul>
                 {campaign.detailPoints.map((point) => (
@@ -208,8 +242,8 @@ const CampaignDetailPage = () => {
                 className="btn btn-secondary"
                 onClick={() => handleAdd(amount)}
                 style={{
-                  borderColor: selectedPreset === amount ? '#8b5e34' : undefined,
-                  boxShadow: selectedPreset === amount ? '0 0 0 2px rgba(139,94,52,0.12)' : undefined
+                  borderColor: selectedPreset === amount ? 'var(--color-accent)' : undefined,
+                  boxShadow: selectedPreset === amount ? '0 0 0 2px rgba(211, 106, 44, 0.18)' : undefined
                 }}
               >
                 ${amount}
@@ -252,65 +286,69 @@ const CampaignDetailPage = () => {
                   <p style={{ margin: '0 0 0.5rem' }}>
                     Pay <strong>${formattedAmount.toFixed(2)}</strong> via {selectedMethod.toUpperCase()}.
                   </p>
-                  <p style={{ marginTop: 0, color: 'rgba(63,45,31,0.8)' }}>
+                  <p style={{ marginTop: 0, color: 'rgba(42, 36, 30, 0.8)' }}>
                     {selectedMethod === 'card'
                       ? 'Enter your card details to confirm your donation.'
                       : 'Scan the QR or continue to confirm your donation.'}
                   </p>
                   {selectedMethod !== 'card' && (
-                    <p style={{ marginTop: 0, color: 'rgba(63,45,31,0.7)' }}>
+                    <p style={{ marginTop: 0, color: 'rgba(42, 36, 30, 0.7)' }}>
                       Mobile wallet confirmations can take a few minutes. We will mark the donation as confirmed once it
                       settles.
                     </p>
                   )}
                   {selectedMethod === 'card' && (
-                    <div className="card-form">
-                      <label>Name on card</label>
-                      <input
-                        placeholder="Aarav Sharma"
-                        value={cardForm.name}
-                        onChange={(e) => setCardForm({ ...cardForm, name: e.target.value })}
-                      />
-                      <label>Card number</label>
-                      <input
-                        placeholder="4242 4242 4242 4242"
-                        value={cardForm.number}
-                        onChange={(e) => setCardForm({ ...cardForm, number: e.target.value })}
-                        inputMode="numeric"
-                      />
-                      <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <div style={{ flex: 1 }}>
-                          <label>Expiry (MM/YY)</label>
-                          <input
-                            placeholder="09/26"
-                            value={cardForm.expiry}
-                            onChange={(e) => setCardForm({ ...cardForm, expiry: e.target.value })}
-                            inputMode="numeric"
+                    <div>
+                      {stripePromise ? (
+                        <Elements stripe={stripePromise}>
+                          <StripeCardForm
+                            amount={formattedAmount}
+                            campaignId={campaign._id || campaign.id}
+                            onSuccess={handleCardSuccess}
+                            onError={(message) => {
+                              setError(message);
+                              setStatus('error');
+                            }}
+                            onProcessing={(isProcessing) =>
+                              setStatus((prev) =>
+                                isProcessing ? 'processing' : prev === 'processing' ? 'idle' : prev
+                              )
+                            }
+                            disabled={status === 'processing'}
                           />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <label>CVC</label>
-                          <input
-                            placeholder="123"
-                            value={cardForm.cvc}
-                            onChange={(e) => setCardForm({ ...cardForm, cvc: e.target.value })}
-                            inputMode="numeric"
-                          />
-                        </div>
-                      </div>
+                        </Elements>
+                      ) : (
+                        <p style={{ color: 'crimson' }}>
+                          Stripe is not configured. Please set `VITE_STRIPE_PUBLISHABLE_KEY`.
+                        </p>
+                      )}
                     </div>
                   )}
-                  <button className="btn btn-primary" onClick={confirmPayment} disabled={status === 'processing'}>
-                    {status === 'processing' ? 'Completing...' : 'Confirm payment'}
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    style={{ marginLeft: '0.5rem' }}
-                    onClick={() => setShowPayment(false)}
-                    disabled={status === 'processing'}
-                  >
-                    Cancel
-                  </button>
+                  {selectedMethod !== 'card' && (
+                    <>
+                      <button className="btn btn-primary" onClick={handleWalletPayment} disabled={status === 'processing'}>
+                        {status === 'processing' ? 'Completing...' : 'Confirm payment'}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        style={{ marginLeft: '0.5rem' }}
+                        onClick={() => setShowPayment(false)}
+                        disabled={status === 'processing'}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  )}
+                  {selectedMethod === 'card' && (
+                    <button
+                      className="btn btn-secondary"
+                      style={{ marginTop: '0.75rem' }}
+                      onClick={() => setShowPayment(false)}
+                      disabled={status === 'processing'}
+                    >
+                      Cancel
+                    </button>
+                  )}
                   {error && <p style={{ color: 'crimson' }}>{error}</p>}
                   {status === 'success' && <p style={{ color: 'green' }}>Thank you! Donation recorded.</p>}
                 </div>

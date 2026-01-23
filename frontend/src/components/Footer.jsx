@@ -14,10 +14,9 @@ const Footer = () => {
         <div className="footer-section">
           <span className="footer-heading">Explore</span>
           <nav className="footer-links" aria-label="Footer">
-            <a href="/browse">Browse campaigns</a>
+            <a href="/explore">Browse campaigns</a>
             <a href="/start-campaign">Start a campaign</a>
-            <a href="/dashboard">Dashboard</a>
-            <a href="/about">About us</a>
+            <a href="/#about">About us</a>
             <a href="/help">Help</a>
             <a href="/privacy">Privacy policy</a>
           </nav>

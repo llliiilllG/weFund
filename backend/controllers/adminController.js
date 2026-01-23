@@ -2,6 +2,7 @@ const User = require('../models/User');
 const Campaign = require('../models/Campaign');
 const Comment = require('../models/Comment');
 const Donation = require('../models/Donation');
+const Notification = require('../models/Notification');
 
 const deleteUser = async (req, res) => {
     const userId = req.params.userId;
@@ -54,7 +55,9 @@ const getPendingDonations = async (req, res) => {
 
 const updateDonationStatus = async (req, res) => {
     const { status } = req.body;
-    const donation = await Donation.findById(req.params.donationId).populate('campaign');
+    const donation = await Donation.findById(req.params.donationId)
+        .populate('campaign')
+        .populate('user', 'name email');
 
     if (!donation) {
         return res.status(404).json({ message: 'Donation not found' });
@@ -77,6 +80,22 @@ const updateDonationStatus = async (req, res) => {
             campaign.raisedAmount = Number(campaign.raisedAmount || 0) + Number(donation.amount || 0);
             await campaign.save();
         }
+    }
+
+    if (donation.user) {
+        await Notification.create({
+            user: donation.user?._id || donation.user,
+            title: status === 'confirmed' ? 'Donation verified' : 'Donation rejected',
+            message:
+                status === 'confirmed'
+                    ? `Your ${donation.paymentMethod?.toUpperCase?.() || 'wallet'} donation of $${Number(
+                          donation.amount || 0
+                      ).toFixed(2)} to "${donation.campaign?.title || 'a campaign'}" was verified.`
+                    : `Your ${donation.paymentMethod?.toUpperCase?.() || 'wallet'} donation of $${Number(
+                          donation.amount || 0
+                      ).toFixed(2)} to "${donation.campaign?.title || 'a campaign'}" was rejected.`,
+            type: 'donation'
+        });
     }
 
     res.json({ message: `Donation ${status}`, donation });
